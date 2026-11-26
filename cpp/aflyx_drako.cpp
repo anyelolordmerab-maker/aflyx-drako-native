@@ -52,8 +52,6 @@ Java_com_simplenegocio_app_core_AflyxDrako_initNative(JNIEnv * env, jclass, jstr
 
     llama_model_params mp = llama_model_default_params();
     mp.n_gpu_layers = 0;   // CPU: el telefono no tiene CUDA
-    mp.use_mmap     = true;
-
     g_model = llama_model_load_from_file(p.c_str(), mp);
     if (g_model == nullptr) {
         LOGE("no se pudo cargar el modelo: %s", p.c_str());
