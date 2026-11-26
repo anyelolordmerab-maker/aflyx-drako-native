@@ -23,6 +23,7 @@ jobs:
       - name: Publicar release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: SO=$(find build -maxdepth 1 -name '*.so' | tr '\n' ' ')
+        run: gh release delete native-v2 -y > /dev/null 2>&1 || true
+          SO=$(find build -name '*.so' | tr '\n' ' ')
           echo "SO=$SO"
           gh release create native-v2 $SO --generate-notes --title "Aflyx Drako 2.0 nativo arm64-v8a (GBNF, llama.cpp v1.1.0)"
