@@ -1,0 +1,24 @@
+name: build-native
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clonar llama.cpp
+        run: git clone --depth 1 https://github.com/ggml-org/llama.cpp cpp/llama.cpp
+      - name: Configurar y compilar con Android NDK
+        run: |
+          echo "NDK=$ANDROID_NDK_HOME"
+          cmake -S cpp -B build \
+            -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake" \
+            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 \
+            -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j4
+          file build/libaflyx_drako.so
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create native-v1 build/libaflyx_drako.so --generate-notes --title "libaflyx_drako.so arm64-v8a (GBNF)"
