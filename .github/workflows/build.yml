@@ -8,7 +8,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Clonar llama.cpp
-        run: git clone --depth 1 https://github.com/ggml-org/llama.cpp cpp/llama.cpp
+        run: |
+          git clone https://github.com/ggml-org/llama.cpp cpp/llama.cpp
+          git -C cpp/llama.cpp checkout 171527522610996f5f0acf12334e185156ca8f44
       - name: Configurar y compilar con Android NDK
         run: |
           echo "NDK=$ANDROID_NDK_HOME"
@@ -21,4 +23,6 @@ jobs:
       - name: Publicar release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create native-v1 build/libaflyx_drako.so --generate-notes --title "libaflyx_drako.so arm64-v8a (GBNF)"
+        run: SO=$(find build -maxdepth 1 -name '*.so' | tr '\n' ' ')
+          echo "SO=$SO"
+          gh release create native-v2 $SO --generate-notes --title "Aflyx Drako 2.0 nativo arm64-v8a (GBNF, llama.cpp v1.1.0)"
